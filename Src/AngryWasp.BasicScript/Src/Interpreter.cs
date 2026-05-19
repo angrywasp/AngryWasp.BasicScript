@@ -196,6 +196,7 @@ namespace AngryWasp.BasicScript
             catch (Exception ex)
             {
                 Console.WriteLine(ex.StackTrace);
+                Console.WriteLine(lex.Source);
                 Error(ex.Message);
             }
         }
@@ -232,11 +233,6 @@ namespace AngryWasp.BasicScript
 
             if (lastToken != Token.NewLine && lastToken != Token.EOF)
                 Error("Expected new line got " + lastToken.ToString());
-        }
-
-        public void AppendLine(string line)
-        {
-            
         }
 
         void Statment()

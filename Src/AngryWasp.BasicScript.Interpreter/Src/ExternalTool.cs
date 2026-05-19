@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AngryWasp.BasicScript.App
 {
@@ -86,6 +88,26 @@ namespace AngryWasp.BasicScript.App
                 };
 
                 process.Start();
+
+                Task.Run(() =>
+                {
+                    while (!process.HasExited)
+                    {
+                        if (Console.KeyAvailable)
+                        {
+                            ConsoleKeyInfo keyInfo = Console.ReadKey(true);
+
+                            if (keyInfo.Key == ConsoleKey.Enter)
+                                process.StandardInput.Write(Environment.NewLine);
+                            else
+                                process.StandardInput.Write(keyInfo.KeyChar);
+                                
+                            process.StandardInput.Flush();
+                        }
+
+                        Thread.Sleep(10);
+                    }
+                });
 
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
