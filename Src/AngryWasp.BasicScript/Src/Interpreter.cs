@@ -195,8 +195,10 @@ namespace AngryWasp.BasicScript
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.StackTrace);
-                Console.WriteLine(lex.Source);
+                int i = 0;
+                foreach (var l in lex.Source.Split(Environment.NewLine))
+                    Console.WriteLine((++i).ToString().PadLeft(3, ' ') + " | " + l);
+
                 Error(ex.Message);
             }
         }
