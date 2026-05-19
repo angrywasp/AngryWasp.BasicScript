@@ -392,8 +392,8 @@ namespace AngryWasp.BasicScript.App
 
         public Value Exec(Interpreter interpreter, List<Value> args)
         {
-            if (args.Count > 2)
-                throw new ArgumentException($"Incorrect number of arguments. Expected 2 max, got {args.Count}");
+            if (args.Count > 3)
+                throw new ArgumentException($"Incorrect number of arguments. Expected 3 max, got {args.Count}");
 
             if (args[0].Type != Value_Type.String)
                 throw new ArgumentException($"Argument 0 is incompatible type {args[0].Type}");
