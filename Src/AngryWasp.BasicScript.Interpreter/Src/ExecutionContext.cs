@@ -55,8 +55,11 @@ namespace AngryWasp.BasicScript.App
             interpreter.AddIntrinsic("read", Read);
             interpreter.AddIntrinsic("mk", MakeFile);
             interpreter.AddIntrinsic("rm", RemoveFile);
+            interpreter.AddIntrinsic("cp", CopyFile);
+            interpreter.AddIntrinsic("mv", MoveFile);
             interpreter.AddIntrinsic("mkdir", MakeDir);
             interpreter.AddIntrinsic("rmdir", RemoveDir);
+            interpreter.AddIntrinsic("mvdir", MoveDir);
             interpreter.AddIntrinsic("pause", Pause);
         }
 
@@ -567,6 +570,37 @@ namespace AngryWasp.BasicScript.App
             return new Value(path);
         }
 
+        public Value MoveDir(Interpreter interpreter, List<Value> args)
+        {
+            if (args.Count != 2)
+                throw new ArgumentException($"Incorrect number of arguments. Expected 2, got {args.Count}");
+
+            if (args[0].Type != Value_Type.String)
+                throw new ArgumentException($"Argument 0 is incompatible type {args[0].Type}");
+
+            if (args[1].Type != Value_Type.String)
+                throw new ArgumentException($"Argument 1 is incompatible type {args[1].Type}");
+
+            string srcPath = args[0].String;
+            string dstPath = args[1].String;
+
+            if (!Path.IsPathFullyQualified(srcPath))
+                srcPath = Path.Combine(Environment.GetEnvironmentVariable("BSI_SOURCE_DIR"), srcPath);
+
+            if (!Path.IsPathFullyQualified(dstPath))
+                dstPath = Path.Combine(Environment.GetEnvironmentVariable("BSI_SOURCE_DIR"), dstPath);
+
+            if (!Directory.Exists(srcPath))
+                throw new ArgumentException($"Cannot move directory. Source does not exist {srcPath}");
+
+            if (Directory.Exists(dstPath))
+                throw new ArgumentException($"Cannot move file. Destination already exists {dstPath}");
+
+            Directory.Move(srcPath, dstPath);
+
+            return new Value(dstPath);
+        }
+
         public Value MakeFile(Interpreter interpreter, List<Value> args)
         {
             if (args.Count != 1)
@@ -581,7 +615,7 @@ namespace AngryWasp.BasicScript.App
                 path = Path.Combine(Environment.GetEnvironmentVariable("BSI_SOURCE_DIR"), path);
 
             if (File.Exists(path))
-                throw new ArgumentException("Cannot create file. Already exists");
+                throw new ArgumentException($"Cannot create file. Already exists {path}");
 
             File.Create(path);
 
@@ -607,6 +641,68 @@ namespace AngryWasp.BasicScript.App
             File.Delete(path);
 
             return new Value(path);
+        }
+
+        public Value CopyFile(Interpreter interpreter, List<Value> args)
+        {
+            if (args.Count != 2)
+                throw new ArgumentException($"Incorrect number of arguments. Expected 2, got {args.Count}");
+
+            if (args[0].Type != Value_Type.String)
+                throw new ArgumentException($"Argument 0 is incompatible type {args[0].Type}");
+
+            if (args[1].Type != Value_Type.String)
+                throw new ArgumentException($"Argument 1 is incompatible type {args[1].Type}");
+
+            string srcPath = args[0].String;
+            string dstPath = args[1].String;
+
+            if (!Path.IsPathFullyQualified(srcPath))
+                srcPath = Path.Combine(Environment.GetEnvironmentVariable("BSI_SOURCE_DIR"), srcPath);
+
+            if (!Path.IsPathFullyQualified(dstPath))
+                dstPath = Path.Combine(Environment.GetEnvironmentVariable("BSI_SOURCE_DIR"), dstPath);
+
+            if (!File.Exists(srcPath))
+                throw new ArgumentException($"Cannot copy file. Source does not exist {srcPath}");
+
+            if (File.Exists(dstPath))
+                throw new ArgumentException($"Cannot copy file. Destination already exists {dstPath}");
+
+            File.Copy(srcPath, dstPath);
+
+            return new Value(dstPath);
+        }
+
+        public Value MoveFile(Interpreter interpreter, List<Value> args)
+        {
+            if (args.Count != 2)
+                throw new ArgumentException($"Incorrect number of arguments. Expected 2, got {args.Count}");
+
+            if (args[0].Type != Value_Type.String)
+                throw new ArgumentException($"Argument 0 is incompatible type {args[0].Type}");
+
+            if (args[1].Type != Value_Type.String)
+                throw new ArgumentException($"Argument 1 is incompatible type {args[1].Type}");
+
+            string srcPath = args[0].String;
+            string dstPath = args[1].String;
+
+            if (!Path.IsPathFullyQualified(srcPath))
+                srcPath = Path.Combine(Environment.GetEnvironmentVariable("BSI_SOURCE_DIR"), srcPath);
+
+            if (!Path.IsPathFullyQualified(dstPath))
+                dstPath = Path.Combine(Environment.GetEnvironmentVariable("BSI_SOURCE_DIR"), dstPath);
+
+            if (!File.Exists(srcPath))
+                throw new ArgumentException($"Cannot move file. Source does not exist {srcPath}");
+
+            if (File.Exists(dstPath))
+                throw new ArgumentException($"Cannot move file. Destination already exists {dstPath}");
+
+            File.Move(srcPath, dstPath);
+
+            return new Value(dstPath);
         }
 
         public Value Pause(Interpreter interpreter, List<Value> args)
