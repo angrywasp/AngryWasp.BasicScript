@@ -61,6 +61,7 @@ namespace AngryWasp.BasicScript.App
             interpreter.AddIntrinsic("rmdir", RemoveDir);
             interpreter.AddIntrinsic("mvdir", MoveDir);
             interpreter.AddIntrinsic("pause", Pause);
+            interpreter.AddIntrinsic("exists", Exists);
         }
 
         private void ValidateArgs(List<Value> args, int expectedCount)
@@ -83,7 +84,7 @@ namespace AngryWasp.BasicScript.App
             return new Value(dict[varName].Values.Length);
         }
 
-                private Value Str(Interpreter interpreter, List<Value> args)
+        private Value Str(Interpreter interpreter, List<Value> args)
         {
             if (args.Count < 1) throw new ArgumentException();
 
@@ -599,6 +600,20 @@ namespace AngryWasp.BasicScript.App
             Directory.Move(srcPath, dstPath);
 
             return new Value(dstPath);
+        }
+
+        public Value Exists(Interpreter interpreter, List<Value> args)
+        {
+            if (args.Count != 1)
+                throw new ArgumentException($"Incorrect number of arguments. Expected 1, got {args.Count}");
+
+            if (args[0].Type != Value_Type.String)
+                throw new ArgumentException($"Argument 0 is incompatible type {args[0].Type}");
+
+            if (Directory.Exists(args[0].String) || File.Exists(args[0].String))
+                return new Value(1);
+            
+            return new Value(0);
         }
 
         public Value MakeFile(Interpreter interpreter, List<Value> args)
