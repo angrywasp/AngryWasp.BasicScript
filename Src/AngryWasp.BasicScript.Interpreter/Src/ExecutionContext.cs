@@ -37,6 +37,7 @@ namespace AngryWasp.BasicScript.App
 
             interpreter.AddIntrinsic("substr", SubString);
             interpreter.AddIntrinsic("substring", SubString);
+            interpreter.AddIntrinsic("strlen", StringLength);
             interpreter.AddIntrinsic("exec", Exec);
             interpreter.AddIntrinsic("pwd", Pwd);
             interpreter.AddIntrinsic("cd", Cd);
@@ -488,7 +489,7 @@ namespace AngryWasp.BasicScript.App
 
                 var env = Environment.GetEnvironmentVariable(key);
                 if (env == null)
-                    throw new Exception($"Environment variable {key} not found");
+                    return new Value("");
                     
                 return new Value(env);
             }
@@ -503,7 +504,7 @@ namespace AngryWasp.BasicScript.App
                 
                 var env = Environment.GetEnvironmentVariable(key);
                 if (env == null)
-                    throw new Exception($"Environment variable {key} not found");
+                    return new Value("");
                     
                 return new Value(env);
             }
@@ -760,6 +761,17 @@ namespace AngryWasp.BasicScript.App
             }
 
             return new Value();
+        }
+
+        public Value StringLength(Interpreter interpreter, List<Value> args)
+        {
+            if (args.Count != 1)
+                throw new ArgumentException($"Incorrect number of arguments. Expected 1, got {args.Count}");
+
+            if (args[0].Type != Value_Type.String)
+                throw new ArgumentException($"Argument 0 is incompatible type {args[0].Type}");
+
+            return new Value(args[0].String.Length);
         }
     }
 }
